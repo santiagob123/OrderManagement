@@ -78,6 +78,34 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* Language Switch */
+.lang-switch {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 5px;
+    background: rgba(0,0,0,0.3);
+    padding: 5px;
+    border-radius: 20px;
+    z-index: 100;
+}
+.lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.lang-btn.active {
+    background: var(--accent-1);
+    color: white;
+}
+
 /* Typography & Forms */
 h2 { font-size: 28px; margin-bottom: 8px; font-weight: 700; letter-spacing: -0.5px; }
 h3 { font-size: 20px; margin-bottom: 15px; font-weight: 600; }

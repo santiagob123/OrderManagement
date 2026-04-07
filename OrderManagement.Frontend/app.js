@@ -2,6 +2,60 @@ const API_BASE = "http://localhost:5073/api";
 let currentToken = null;
 let currentRole = null;
 
+// i18n Dictionary
+const translations = {
+    en: {
+        "login.title": "Secure Gateway",
+        "login.subtitle": "Authenticating into OrderManagement",
+        "login.username": "Username",
+        "login.role": "Role (Permission scope)",
+        "login.role.user": "Standard User (Read-Only)",
+        "login.role.admin": "Administrator (Create allowed)",
+        "login.btn": "Generate JWT Token",
+        "dash.title": "Orders Dashboard",
+        "dash.logged": "Logged as",
+        "dash.logout": "Log Out",
+        "dash.recent": "Recent Orders (V1)",
+        "dash.new": "➕ New Order (Admin)",
+        "modal.title": "Create New Order",
+        "modal.cust": "Customer ID (Int)",
+        "modal.prod": "Product Name",
+        "modal.qty": "Quantity",
+        "modal.price": "Unit Price ($)",
+        "modal.cancel": "Cancel",
+        "modal.submit": "Submit to API",
+        "msg.loading": "Fetching data securely...",
+        "msg.empty": "No orders found in database.",
+        "msg.auth": "Authenticating..."
+    },
+    es: {
+        "login.title": "Acceso Seguro",
+        "login.subtitle": "Autenticándose en OrderManagement",
+        "login.username": "Nombre de Usuario",
+        "login.role": "Rol (Nivel de Permisos)",
+        "login.role.user": "Usuario Estándar (Solo lectura)",
+        "login.role.admin": "Administrador (Permite creación)",
+        "login.btn": "Generar Token JWT",
+        "dash.title": "Panel de Órdenes",
+        "dash.logged": "Conectado como",
+        "dash.logout": "Cerrar Sesión",
+        "dash.recent": "Órdenes Recientes (V1)",
+        "dash.new": "➕ Nueva Orden (Admin)",
+        "modal.title": "Crear Nueva Orden",
+        "modal.cust": "ID de Cliente (Int)",
+        "modal.prod": "Nombre del Producto",
+        "modal.qty": "Cantidad",
+        "modal.price": "Precio Unitario ($)",
+        "modal.cancel": "Cancelar",
+        "modal.submit": "Enviar a la API",
+        "msg.loading": "Obteniendo datos de forma segura...",
+        "msg.empty": "No se encontraron órdenes.",
+        "msg.auth": "Autenticando..."
+    }
+};
+
+let currentLang = 'en';
+
 // DOM Elements
 const loginPanel = document.getElementById("login-panel");
 const dashboardPanel = document.getElementById("dashboard-panel");
@@ -17,8 +71,26 @@ const btnCancelCreate = document.getElementById("btn-cancel-create");
 const createForm = document.getElementById("create-form");
 const createError = document.getElementById("create-error");
 
-// 1. Initial State Check (Do we have a token in sesion cache?)
+// Language Logic
+function setLanguage(lang) {
+    currentLang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+            el.innerText = translations[lang][key];
+        }
+    });
+    
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+}
+
+document.getElementById('btn-en').addEventListener('click', () => setLanguage('en'));
+document.getElementById('btn-es').addEventListener('click', () => setLanguage('es'));
+
+// 1. Initial State Check
 document.addEventListener("DOMContentLoaded", () => {
+    setLanguage('en');
     const savedToken = sessionStorage.getItem("jwt");
     const savedRole = sessionStorage.getItem("role");
     const savedName = sessionStorage.getItem("name");
@@ -39,7 +111,7 @@ loginForm.addEventListener("submit", async (e) => {
     try {
         const btn = loginForm.querySelector("button");
         const ogText = btn.innerText;
-        btn.innerText = "Authenticating...";
+        btn.innerText = translations[currentLang]["msg.auth"];
 
         // Calling public mock endpoint
         const response = await fetch(`${API_BASE}/auth/login`, {
@@ -61,7 +133,7 @@ loginForm.addEventListener("submit", async (e) => {
     } catch (err) {
         loginError.innerText = err.message || "Failed to contact API. Is it running on port 5073?";
     } finally {
-        loginForm.querySelector("button").innerText = "Generate JWT Token";
+        loginForm.querySelector("button").innerText = translations[currentLang]["login.btn"];
     }
 });
 
@@ -73,7 +145,7 @@ function setAuthState(token, role, name) {
     loginPanel.classList.add("hidden");
     dashboardPanel.classList.remove("hidden");
     
-    userBadgeSpan.innerText = `${name} (${role})`;
+    document.querySelector(".u-name").innerText = `${name} (${role})`;
     
     // Only admins can see the create button
     if(role === 'Admin') {
@@ -97,7 +169,7 @@ logoutBtn.addEventListener("click", () => {
 
 // 5. Fetch Orders Logic (Uses the Bearer Token)
 async function fetchOrders() {
-    ordersList.innerHTML = `<div class="loading">Fetching data securely...</div>`;
+    ordersList.innerHTML = `<div class="loading">${translations[currentLang]["msg.loading"]}</div>`;
 
     try {
         const response = await fetch(`${API_BASE}/v1/orders`, {
@@ -113,11 +185,10 @@ async function fetchOrders() {
         }
 
         const resData = await response.json();
-        // V1 controller wraps data inside { version: "1.0", data: [...] }
         const orders = resData.data; 
 
         if (!orders || orders.length === 0) {
-            ordersList.innerHTML = `<div class="loading">No orders found in database.</div>`;
+            ordersList.innerHTML = `<div class="loading">${translations[currentLang]["msg.empty"]}</div>`;
             return;
         }
 
