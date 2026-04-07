@@ -1,0 +1,24 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos est??n actualizados para la restauraci??n.
+  OrderManagement.Domain -> c:\Users\sbernal\OrderManagement\OrderManagement.Domain\bin\Debug\net10.0\OrderManagement.Domain.dll
+  OrderManagement.Application -> c:\Users\sbernal\OrderManagement\OrderManagement.Application\bin\Debug\net10.0\OrderManagement.Application.dll
+  OrderManagement.Infrastructure -> c:\Users\sbernal\OrderManagement\OrderManagement.Infrastructure\bin\Debug\net10.0\OrderManagement.Infrastructure.dll
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(28,31): error CS0246: El nombre del tipo o del espacio de nombres 'IOrderBuilder' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(28,46): error CS0246: El nombre del tipo o del espacio de nombres 'OrderBuilder' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(29,28): error CS0246: El nombre del tipo o del espacio de nombres 'IOrderService' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(29,43): error CS0246: El nombre del tipo o del espacio de nombres 'OrderService' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(32,28): error CS0246: El nombre del tipo o del espacio de nombres 'INotificationFactory' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(32,18): error CS0311: El tipo 'OrderManagement.Infrastructure.Services.NotificationFactory' no se puede usar como par??metro de tipo 'TImplementation' en el tipo o m??todo gen??rico 'ServiceCollectionServiceExtensions.AddScoped<TService, TImplementation>(IServiceCollection)'. No hay ninguna conversi??n de referencia impl??cita de 'OrderManagement.Infrastructure.Services.NotificationFactory' a 'INotificationFactory'. [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+
+ERROR al compilar.
+
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(28,31): error CS0246: El nombre del tipo o del espacio de nombres 'IOrderBuilder' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(28,46): error CS0246: El nombre del tipo o del espacio de nombres 'OrderBuilder' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(29,28): error CS0246: El nombre del tipo o del espacio de nombres 'IOrderService' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(29,43): error CS0246: El nombre del tipo o del espacio de nombres 'OrderService' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(32,28): error CS0246: El nombre del tipo o del espacio de nombres 'INotificationFactory' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.API\Program.cs(32,18): error CS0311: El tipo 'OrderManagement.Infrastructure.Services.NotificationFactory' no se puede usar como par??metro de tipo 'TImplementation' en el tipo o m??todo gen??rico 'ServiceCollectionServiceExtensions.AddScoped<TService, TImplementation>(IServiceCollection)'. No hay ninguna conversi??n de referencia impl??cita de 'OrderManagement.Infrastructure.Services.NotificationFactory' a 'INotificationFactory'. [c:\Users\sbernal\OrderManagement\OrderManagement.API\OrderManagement.API.csproj]
+    0 Advertencia(s)
+    6 Errores
+
+Tiempo transcurrido 00:00:02.06

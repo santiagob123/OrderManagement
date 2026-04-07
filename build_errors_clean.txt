@@ -1,0 +1,16 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos est??n actualizados para la restauraci??n.
+  OrderManagement.Domain -> c:\Users\sbernal\OrderManagement\OrderManagement.Domain\bin\Debug\net10.0\OrderManagement.Domain.dll
+c:\Users\sbernal\OrderManagement\OrderManagement.Application\Services\OrderService.cs(4,23): error CS0234: El tipo o el nombre del espacio de nombres 'Infrastructure' no existe en el espacio de nombres 'OrderManagement' (??falta alguna referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.Application\OrderManagement.Application.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.Application\Services\OrderService.cs(12,22): error CS0246: El nombre del tipo o del espacio de nombres 'NotificationFactory' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.Application\OrderManagement.Application.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.Application\Services\OrderService.cs(17,9): error CS0246: El nombre del tipo o del espacio de nombres 'NotificationFactory' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.Application\OrderManagement.Application.csproj]
+
+ERROR al compilar.
+
+c:\Users\sbernal\OrderManagement\OrderManagement.Application\Services\OrderService.cs(4,23): error CS0234: El tipo o el nombre del espacio de nombres 'Infrastructure' no existe en el espacio de nombres 'OrderManagement' (??falta alguna referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.Application\OrderManagement.Application.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.Application\Services\OrderService.cs(12,22): error CS0246: El nombre del tipo o del espacio de nombres 'NotificationFactory' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.Application\OrderManagement.Application.csproj]
+c:\Users\sbernal\OrderManagement\OrderManagement.Application\Services\OrderService.cs(17,9): error CS0246: El nombre del tipo o del espacio de nombres 'NotificationFactory' no se encontr?? (??falta una directiva using o una referencia de ensamblado?) [c:\Users\sbernal\OrderManagement\OrderManagement.Application\OrderManagement.Application.csproj]
+    0 Advertencia(s)
+    3 Errores
+
+Tiempo transcurrido 00:00:01.61

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management Dashboard</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        
+        <!-- LOGIN PANEL -->
+        <main id="login-panel" class="glass-panel">
+            <div class="panel-header">
+                <h2>Secure Gateway</h2>
+                <p>Authenticating into OrderManagement</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Type a mock username..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Role (Permission scope)</label>
+                    <select id="role">
+                        <option value="User">Standard User (Read-Only)</option>
+                        <option value="Admin">Administrator (Create allowed)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary">Generate JWT Token</button>
+                <div id="login-error" class="error-msg"></div>
+            </form>
+        </main>
+
+        <!-- DASHBOARD PANEL -->
+        <main id="dashboard-panel" class="glass-panel hidden">
+            <header class="dashboard-header">
+                <div>
+                    <h2>Orders Dashboard</h2>
+                    <p id="user-badge" class="badge">Logged as: <span></span></p>
+                </div>
+                <button id="logout-btn" class="btn-secondary">Log Out</button>
+            </header>
+
+            <section class="orders-section">
+                
+                <div class="controls-row">
+                    <h3>Recent Orders (V1)</h3>
+                    <button id="btn-show-create" class="btn-primary btn-small hidden">➕ New Order (Admin)</button>
+                </div>
+
+                <div id="orders-list" class="orders-list">
+                    <!-- Javascript will inject orders here -->
+                    <div class="loading">Loading orders from server...</div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- CREATE ORDER MODAL OVERLAY -->
+        <div id="create-modal" class="modal-overlay hidden">
+            <div class="glass-panel modal-content">
+                <h3>Create New Order</h3>
+                <form id="create-form">
+                    <div class="form-group">
+                        <label>Customer ID (Int)</label>
+                        <input type="number" id="create-customerId" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="create-product" value="Premium Laptop" required>
+                    </div>
+                    <div class="form-group row-group">
+                        <div>
+                            <label>Quantity</label>
+                            <input type="number" id="create-quantity" value="1" required>
+                        </div>
+                        <div>
+                            <label>Unit Price ($)</label>
+                            <input type="number" id="create-price" step="0.01" value="1200.50" required>
+                        </div>
+                    </div>
+                    
+                    <div id="create-error" class="error-msg"></div>
+
+                    <div class="modal-actions">
+                        <button type="button" id="btn-cancel-create" class="btn-secondary">Cancel</button>
+                        <button type="submit" class="btn-primary">Submit to API</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
