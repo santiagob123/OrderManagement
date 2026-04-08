@@ -81,7 +81,6 @@ builder.Services
     .AddInterfaceType<MediatR.INotification>(d => d.Name("MediatR_INotification").Field("placeholder").Type<StringType>())
     .ModifyOptions(o => o.StrictValidation = false);
 
-/*
 // MassTransit
 builder.Services.AddMassTransit(x =>
 {
@@ -92,7 +91,6 @@ builder.Services.AddMassTransit(x =>
         cfg.ConfigureEndpoints(context);
     });
 });
-*/
 
 // Servicios de Aplicación (Clean Architecture)
 builder.Services.AddTransient<IOrderBuilder, OrderBuilder>();
@@ -105,9 +103,9 @@ builder.Services.AddScoped<PayPalPaymentService>();
 builder.Services.AddScoped<IPaymentFactory, PaymentFactory>();
 builder.Services.AddScoped<IOrderQueryService, OrderQueryService>();
 
-// Health Checks
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<ApplicationDbContext>("database");
+// Health Checks (comentado por choque con MassTransit inMemory)
+// builder.Services.AddHealthChecks()
+//    .AddDbContextCheck<ApplicationDbContext>("database");
 
 // API Versioning
 builder.Services.AddApiVersioning(options =>
@@ -115,7 +113,7 @@ builder.Services.AddApiVersioning(options =>
     options.DefaultApiVersion = new ApiVersion(1, 0);
     options.AssumeDefaultVersionWhenUnspecified = true;
     options.ReportApiVersions = true;
-});
+}).AddMvc();
 
 // Configuración de CORS
 builder.Services.AddCors(options =>
@@ -149,13 +147,11 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
@@ -175,6 +171,6 @@ app.MapGraphQL();
 app.UseSerilogRequestLogging();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+// app.MapHealthChecks("/health");
 
 app.Run();
