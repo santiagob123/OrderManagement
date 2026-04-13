@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using MediatR;
@@ -19,10 +20,12 @@ using OrderManagement.API.GraphQL;
 using MassTransit;
 using OrderManagement.API.Messaging.Consumers;
 using Asp.Versioning;
+using OrderManagement.API.Hubs;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.Extensions.FileProviders;
 
 // Configurar Serilog antes de construir la app
 Log.Logger = new LoggerConfiguration()
@@ -147,8 +150,18 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 
 var app = builder.Build();
+
+// Inicializar Base de Datos (Development)
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<ApplicationDbContext>();
+    // context.Database.EnsureDeleted(); // Opcional para reset total
+    context.Database.EnsureCreated();
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -159,6 +172,14 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAll"); // Habilitar CORS
+
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        System.IO.Path.Combine(builder.Environment.ContentRootPath, "../OrderManagement.Frontend")),
+    RequestPath = ""
+});
 
 app.UseAuthentication(); // Añadido
 app.UseAuthorization();  // Añadido
@@ -171,6 +192,7 @@ app.MapGraphQL();
 app.UseSerilogRequestLogging();
 
 app.MapControllers();
+app.MapHub<OrderHub>("/orderHub");
 // app.MapHealthChecks("/health");
 
 app.Run();

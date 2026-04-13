@@ -56,16 +56,46 @@
                 <button id="logout-btn" class="btn-secondary" data-i18n="dash.logout">Log Out</button>
             </header>
 
-            <section class="orders-section">
-                
-                <div class="controls-row">
-                    <h3 data-i18n="dash.recent">Recent Orders (V1)</h3>
-                    <button id="btn-show-create" class="btn-primary btn-small hidden"><span data-i18n="dash.new">➕ New Order (Admin)</span></button>
+                <div class="dash-controls">
+                    <div class="mode-switcher">
+                        <button id="btn-mode-waiter" class="mode-btn active" data-i18n="mode.waiter">Waiter View</button>
+                        <button id="btn-mode-kitchen" class="mode-btn" data-i18n="mode.kitchen">Kitchen Dashboard</button>
+                    </div>
                 </div>
 
-                <div id="orders-list" class="orders-list">
-                    <!-- Javascript will inject orders here -->
-                    <div class="loading">Loading orders from server...</div>
+                <div id="dash-stats" class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label" data-i18n="stats.total">Total Orders</span>
+                        <span id="stat-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label" data-i18n="stats.revenue">Total Revenue</span>
+                        <span id="stat-revenue" class="stat-value">$0.00</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label" data-i18n="stats.pending">Pending Approval</span>
+                        <span id="stat-pending" class="stat-value">0</span>
+                    </div>
+                </div>
+
+                <!-- NEW: Table Floor Plan -->
+                <div id="floor-plan-section" class="floor-plan">
+                    <h3 data-i18n="dash.floor">Restaurant Floor Plan</h3>
+                    <div id="tables-grid" class="tables-grid">
+                        <!-- Tables will be injected here -->
+                    </div>
+                </div>
+
+                <div id="kitchen-section" class="hidden">
+                    <div class="controls-row">
+                        <h3 data-i18n="dash.recent">Kitchen Feed (Live)</h3>
+                        <div id="connection-status" class="badge-mini">SignalR: Disconnected</div>
+                    </div>
+
+                    <div id="orders-list" class="orders-list">
+                        <!-- Javascript will inject orders here -->
+                        <div class="loading">Waiting for orders...</div>
+                    </div>
                 </div>
 
             </section>
@@ -75,7 +105,9 @@
         <div id="create-modal" class="modal-overlay hidden">
             <div class="glass-panel modal-content">
                 <h3 data-i18n="modal.title">Create New Order</h3>
+                <p id="modal-table-info" class="badge-accent"></p>
                 <form id="create-form">
+                    <input type="hidden" id="create-order-tableId">
                     <div class="form-group">
                         <label data-i18n="modal.cust">Customer ID (Int)</label>
                         <input type="number" id="create-customerId" value="1" required>
@@ -107,6 +139,9 @@
 
     </div>
 
+    <div id="toast-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -3,7 +3,6 @@ using OrderManagement.Application.Approvals;
 using OrderManagement.Application.Interfaces;
 using OrderManagement.Domain.Entities;
 using OrderManagement.Domain.Interfaces;
-
 namespace OrderManagement.Application.Commands.CreateOrder;
 
 public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Order>
@@ -34,20 +33,25 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Ord
         }
 
         var order = builder.Build();
+        
+        if (request.TableId.HasValue)
+        {
+            order.SetTable(request.TableId.Value);
+        }
 
         // Chain of Responsibility: Aprobación
         var isApproved = await _approvalHandler.ProcessAsync(order);
-        if (!isApproved)
-        {
-            // En un caso real, esto podría ser un estado "AwaitingApproval"
-            // Para el ejercicio, lanzaremos una excepción de negocio
-            throw new InvalidOperationException("La orden requiere aprobación manual por superar el límite de valor.");
-        }
-
+        
         await _unitOfWork.Orders.AddAsync(order);
         
-        // Registrar el evento de dominio antes del commit (o justo después si usamos dispatch diferido)
-        order.MarkAsCreated();
+        if (!isApproved)
+        {
+            order.MarkAsAwaitingApproval();
+        }
+        else
+        {
+            order.MarkAsCreated();
+        }
 
         await _unitOfWork.CommitAsync();
 

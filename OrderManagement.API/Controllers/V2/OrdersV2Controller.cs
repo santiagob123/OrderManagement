@@ -52,6 +52,7 @@ public class OrdersV2Controller : ControllerBase
     {
         var command = new CreateOrderCommand(
             request.CustomerId,
+            request.TableId,
             request.Items.Select(i => new OrderItemCommand(i.ProductName, i.Quantity, i.UnitPrice)).ToList()
         );
         var order = await _mediator.Send(command);
@@ -61,5 +62,5 @@ public class OrdersV2Controller : ControllerBase
 }
 
 // V2 agrega campo "Notes" opcional — esto sería un breaking change si V1 fuera obligatorio recibirlo
-public record CreateOrderV2Request(int CustomerId, List<OrderItemV2Request> Items, string? Notes = null);
+public record CreateOrderV2Request(int CustomerId, int? TableId, List<OrderItemV2Request> Items, string? Notes = null);
 public record OrderItemV2Request(string ProductName, int Quantity, decimal UnitPrice);

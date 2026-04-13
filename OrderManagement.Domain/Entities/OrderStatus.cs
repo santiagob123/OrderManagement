@@ -5,5 +5,7 @@ public enum OrderStatus
     Pending,
     Created,
     Cancelled,
-    Shipped
+    Shipped,
+    AwaitingApproval,
+    Paid
 }

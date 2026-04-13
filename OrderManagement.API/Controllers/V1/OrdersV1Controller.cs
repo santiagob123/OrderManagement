@@ -38,19 +38,16 @@ public class OrdersV1Controller : ControllerBase
         return Ok(order);
     }
 
-    /// <summary>Crear una orden (v1)</summary>
-    [HttpPost]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> CreateOrder([FromBody] CreateOrderV1Request request)
+    /// <summary>Pagar una orden (v1)</summary>
+    [HttpPost("{id}/pay")]
+    public async Task<IActionResult> PayOrder(int id, [FromBody] PayOrderV1Request request)
     {
-        var command = new CreateOrderCommand(
-            request.CustomerId,
-            request.Items.Select(i => new OrderItemCommand(i.ProductName, i.Quantity, i.UnitPrice)).ToList()
-        );
+        var command = new OrderManagement.Application.Commands.PayOrder.PayOrderCommand(id, request.PaymentMethod);
         var order = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetOrderById), new { id = order.Id, version = "1.0" }, order);
+        return Ok(order);
     }
 }
 
-public record CreateOrderV1Request(int CustomerId, List<OrderItemV1Request> Items);
+public record CreateOrderV1Request(int CustomerId, int? TableId, List<OrderItemV1Request> Items);
 public record OrderItemV1Request(string ProductName, int Quantity, decimal UnitPrice);
+public record PayOrderV1Request(string PaymentMethod);

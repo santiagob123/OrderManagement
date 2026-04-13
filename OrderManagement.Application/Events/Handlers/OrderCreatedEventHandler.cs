@@ -36,7 +36,8 @@ public class OrderCreatedEventHandler : INotificationHandler<OrderCreatedEvent>
             OrderId = notification.OrderId,
             CustomerEmail = customer.Email,
             CustomerName = customer.FirstName,
-            TotalAmount = notification.TotalAmount
+            TotalAmount = notification.TotalAmount,
+            TableId = notification.TableId
         }, cancellationToken);
     }
 }

@@ -5,6 +5,7 @@ namespace OrderManagement.Application.Commands.CreateOrder;
 
 public record CreateOrderCommand(
     int CustomerId,
+    int? TableId,
     List<OrderItemCommand> Items
 ) : IRequest<Order>;
 

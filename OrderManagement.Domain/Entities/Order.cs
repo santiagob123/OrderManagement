@@ -16,13 +16,31 @@ public class Order : BaseEntity
         CreatedAt = DateTime.UtcNow;
     }
 
+    public void SetTable(int tableId)
+    {
+        TableId = tableId;
+    }
+
     public int CustomerId { get; private set; }
+    public int? TableId { get; private set; }
+    public string? PaymentMethod { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public OrderStatus Status { get; private set; } = OrderStatus.Pending;
     public Customer Customer { get; set; } = null!;
+    public Table? Table { get; set; }
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
     
     public decimal TotalAmount => _items.Sum(i => i.Quantity * i.UnitPrice);
+
+    public void MarkAsPaid(string paymentMethod)
+    {
+        if (Status == OrderStatus.Cancelled || Status == OrderStatus.Paid)
+            throw new InvalidOperationException("Solo se pueden pagar órdenes activas.");
+
+        PaymentMethod = paymentMethod;
+        Status = OrderStatus.Paid;
+        AddDomainEvent(new OrderPaidEvent(Id, TableId, PaymentMethod));
+    }
 
     public void AddItem(string productName, int quantity, decimal unitPrice)
     {
@@ -39,7 +57,12 @@ public class Order : BaseEntity
     public void MarkAsCreated()
     {
         Status = OrderStatus.Created;
-        AddDomainEvent(new OrderCreatedEvent(Id, CustomerId, TotalAmount));
+        AddDomainEvent(new OrderCreatedEvent(Id, CustomerId, TotalAmount, TableId));
+    }
+
+    public void MarkAsAwaitingApproval()
+    {
+        Status = OrderStatus.AwaitingApproval;
     }
 
     public void Cancel()
