@@ -18,6 +18,7 @@ public class NotificationFactory : INotificationFactory
         {
             "email" => (INotificationService)_serviceProvider.GetService(typeof(EmailNotificationService))!,
             "sms" => (INotificationService)_serviceProvider.GetService(typeof(SmsNotificationService))!,
+            "whatsapp" => (INotificationService)_serviceProvider.GetService(typeof(WhatsAppNotificationService))!,
             _ => throw new ArgumentException("Tipo de notificación no soportado", nameof(type))
         };
     }

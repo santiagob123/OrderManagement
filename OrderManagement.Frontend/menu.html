@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Digital - Restaurante Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { padding-bottom: 100px; } /* Space for floating cart */
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 20px; }
+        .product-card-menu {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-info h4 { margin: 0; color: var(--text-color); font-size: 16px; }
+        .product-info p { margin: 5px 0 0; color: var(--accent-1); font-weight: bold; }
+        .floating-cart {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: var(--accent-1);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .floating-cart:active { transform: translateX(-50%) scale(0.95); }
+        .cart-count { background: white; color: var(--accent-1); padding: 2px 8px; border-radius: 10px; font-weight: bold; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container" style="max-width: 600px;">
+        <header class="dashboard-header" style="justify-content: center; text-align: center;">
+            <div>
+                <h2 id="menu-title">Nuestro Menú</h2>
+                <p id="table-badge" class="badge">Mesa #<span id="table-num">?</span></p>
+            </div>
+        </header>
+
+        <div id="menu-list" class="menu-grid">
+            <div class="loading">Cargando delicias...</div>
+        </div>
+    </div>
+
+    <!-- Floating Cart UI -->
+    <div id="cart-btn" class="floating-cart hidden" onclick="toggleCartModal()">
+        <div>
+            <span id="cart-items-count" class="cart-count">0</span>
+            <span>Ver mi pedido</span>
+        </div>
+        <div id="cart-total" style="font-weight: bold;">$0</div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="cart-modal" class="modal-overlay hidden">
+        <div class="glass-panel modal-content">
+            <h3>Tu Pedido</h3>
+            <div id="cart-details" class="orders-list" style="max-height: 300px; margin-bottom: 20px;">
+                <!-- Cart items here -->
+            </div>
+            <div class="controls-row">
+                <strong>TOTAL:</strong>
+                <strong id="modal-cart-total" style="color: var(--accent-1); font-size: 20px;">$0</strong>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="toggleCartModal()">Seguir pidiendo</button>
+                <button id="btn-submit-order" class="btn-primary" onclick="submitOrder()">Confirmar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        const API_BASE = "http://localhost:8080/api";
+        let cart = [];
+        let tableId = new URLSearchParams(window.location.search).get('tableId') || 1;
+
+        document.getElementById('table-num').innerText = tableId;
+
+        async function loadMenu() {
+            try {
+                const resp = await fetch(`${API_BASE}/v1/Products/instock`);
+                const products = await resp.json();
+                const list = document.getElementById("menu-list");
+                list.innerHTML = "";
+                
+                products.forEach(p => {
+                    const card = document.createElement("div");
+                    card.className = "product-card-menu";
+                    card.innerHTML = `
+                        <div class="product-info">
+                            <h4>${p.name}</h4>
+                            <p>${new Intl.NumberFormat('es-CO', {style:'currency', currency:'COP', minimumFractionDigits:0}).format(p.unitPrice)}</p>
+                        </div>
+                        <button class="btn-mini-pay" onclick="addToCart(${p.id}, '${p.name}', ${p.unitPrice})">➕</button>
+                    `;
+                    list.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        window.addToCart = (id, name, price) => {
+            const existing = cart.find(i => i.productId === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ productId: id, productName: name, unitPrice: price, quantity: 1 });
+            }
+            updateCartUI();
+        };
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+            const total = cart.reduce((sum, i) => sum + (i.quantity * i.unitPrice), 0);
+            
+            document.getElementById("cart-items-count").innerText = count;
+            document.getElementById("cart-total").innerText = formatCurrency(total);
+            document.getElementById("modal-cart-total").innerText = formatCurrency(total);
+            
+            const btn = document.getElementById("cart-btn");
+            if (count > 0) btn.classList.remove("hidden");
+            else btn.classList.add("hidden");
+
+            renderCartDetails();
+        }
+
+        function renderCartDetails() {
+            const details = document.getElementById("cart-details");
+            details.innerHTML = cart.map(i => `
+                <div class="order-card" style="padding: 10px;">
+                    <div style="flex: 1">
+                        <strong>${i.productName}</strong><br>
+                        <small>${i.quantity} x ${formatCurrency(i.unitPrice)}</small>
+                    </div>
+                    <button class="btn-mini-pay" style="background:#ff4757" onclick="removeFromCart(${i.productId})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        window.removeFromCart = (id) => {
+            cart = cart.filter(i => i.productId !== id);
+            updateCartUI();
+        };
+
+        window.toggleCartModal = () => document.getElementById("cart-modal").classList.toggle("hidden");
+
+        window.submitOrder = async () => {
+            const btn = document.getElementById("btn-submit-order");
+            btn.disabled = true;
+            btn.innerText = "Enviando...";
+
+            try {
+                const response = await fetch(`${API_BASE}/v1/orders/public`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        tableId: parseInt(tableId),
+                        items: cart.map(i => ({ productName: i.productName, quantity: i.quantity, unitPrice: i.unitPrice }))
+                    })
+                });
+
+                if (response.ok) {
+                    showToast("¡Pedido enviado con éxito! 🍔🎉");
+                    cart = [];
+                    updateCartUI();
+                    toggleCartModal();
+                    setTimeout(() => alert("Tu pedido ha sido recibido. ¡En un momento te lo llevaremos!"), 500);
+                } else {
+                    showToast("Error al enviar pedido");
+                }
+            } catch (err) {
+                showToast("Error de conexión");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Confirmar Pedido";
+            }
+        };
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast show';
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        loadMenu();
+    </script>
+</body>
+</html>

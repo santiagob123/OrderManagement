@@ -1,8 +1,10 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using OrderManagement.Domain.Entities;
 
 namespace OrderManagement.API.Controllers;
 
@@ -11,41 +13,84 @@ namespace OrderManagement.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IConfiguration _config;
+    private readonly UserManager<OrderUser> _userManager;
+    private readonly SignInManager<OrderUser> _signInManager;
 
-    public AuthController(IConfiguration config)
+    public AuthController(IConfiguration config, UserManager<OrderUser> userManager, SignInManager<OrderUser> signInManager)
     {
         _config = config;
+        _userManager = userManager;
+        _signInManager = signInManager;
     }
 
-    /// <summary>
-    /// Genera un JWT "mockeado" pasándole el nombre de usuario y el rol deseado.
-    /// Para probar restricciones, solicita "Admin" o "User" en el campo Role.
-    /// </summary>
-    [HttpPost("login")]
-    public IActionResult Login([FromBody] LoginRequest request)
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        // En una app real consultaríamos BD. Aquí confiamos en lo que pidan para testear.
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, "1"),
-            new Claim(ClaimTypes.Name, request.Username),
-            new Claim(ClaimTypes.Role, request.Role)
+        var user = new OrderUser 
+        { 
+            UserName = request.Username, 
+            Email = request.Email,
+            FirstName = request.FirstName,
+            LastName = request.LastName
         };
+        
+        var result = await _userManager.CreateAsync(user, request.Password);
+        
+        if (result.Succeeded)
+        {
+            // Assign default role
+            await _userManager.AddToRoleAsync(user, request.Role ?? "User");
+            return Ok(new { message = "User registered successfully" });
+        }
+        
+        return BadRequest(result.Errors);
+    }
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"] ?? "EstaEsUnaClaveSecretaMuyLargaYSeguraParaJWTDeOrderManagement"));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    {
+        var user = await _userManager.FindByNameAsync(request.Username);
+        if (user == null) return Unauthorized(new { message = "Invalid username or password" });
 
-        var token = new JwtSecurityToken(
-            issuer: "OrderManagementAPI",
-            audience: "OrderManagementClients",
-            claims: claims,
-            expires: DateTime.Now.AddHours(2),
-            signingCredentials: creds
-        );
+        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
+        
+        if (result.Succeeded)
+        {
+            var userRoles = await _userManager.GetRolesAsync(user);
+            
+            var authClaims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, user.UserName!),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            };
 
-        var tokenHandler = new JwtSecurityTokenHandler();
-        return Ok(new { token = tokenHandler.WriteToken(token) });
+            foreach (var userRole in userRoles)
+            {
+                authClaims.Add(new Claim(ClaimTypes.Role, userRole));
+            }
+
+            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"] ?? "EstaEsUnaClaveSecretaMuyLargaYSeguraParaJWTDeOrderManagement"));
+
+            var token = new JwtSecurityToken(
+                issuer: "OrderManagementAPI",
+                audience: "OrderManagementClients",
+                expires: DateTime.Now.AddHours(3),
+                claims: authClaims,
+                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+            );
+
+            return Ok(new {
+                token = new JwtSecurityTokenHandler().WriteToken(token),
+                expiration = token.ValidTo,
+                role = userRoles.FirstOrDefault() ?? "User"
+            });
+        }
+
+        return Unauthorized(new { message = "Invalid username or password" });
     }
 }
 
-public record LoginRequest(string Username, string Role);
+public record LoginRequest(string Username, string Password);
+public record RegisterRequest(string Username, string Password, string Email, string FirstName, string LastName, string? Role);
+

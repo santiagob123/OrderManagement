@@ -29,7 +29,14 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Ord
         var builder = _orderBuilder.SetCustomer(request.CustomerId);
         foreach (var item in request.Items)
         {
-            builder.AddItem(item.ProductName, item.Quantity, item.UnitPrice);
+            var product = await _unitOfWork.Products.GetByIdAsync(item.ProductId);
+            if (product == null) throw new Exception($"Producto con ID {item.ProductId} no encontrado");
+
+            // Añadir a la orden con el precio actual del producto (Snapshot)
+            builder.AddItem(product.Name, item.Quantity, product.UnitPrice);
+            
+            // Lógica de Stock
+            product.ReduceStock(item.Quantity);
         }
 
         var order = builder.Build();

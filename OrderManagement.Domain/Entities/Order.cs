@@ -24,13 +24,21 @@ public class Order : BaseEntity
     public int CustomerId { get; private set; }
     public int? TableId { get; private set; }
     public string? PaymentMethod { get; private set; }
+    public int PointsRedeemed { get; private set; } = 0;
+    public decimal DiscountAmount { get; private set; } = 0;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public OrderStatus Status { get; private set; } = OrderStatus.Pending;
     public Customer Customer { get; set; } = null!;
     public Table? Table { get; set; }
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
     
-    public decimal TotalAmount => _items.Sum(i => i.Quantity * i.UnitPrice);
+    public decimal TotalAmount => _items.Sum(i => i.Quantity * i.UnitPrice) - DiscountAmount;
+
+    public void ApplyLoyaltyDiscount(int points, decimal amount)
+    {
+        PointsRedeemed = points;
+        DiscountAmount = amount;
+    }
 
     public void MarkAsPaid(string paymentMethod)
     {
@@ -58,6 +66,15 @@ public class Order : BaseEntity
     {
         Status = OrderStatus.Created;
         AddDomainEvent(new OrderCreatedEvent(Id, CustomerId, TotalAmount, TableId));
+    }
+
+    public void MarkAsShipped()
+    {
+        if (Status == OrderStatus.Cancelled || Status == OrderStatus.Paid)
+            throw new InvalidOperationException("No se puede servir una orden cancelada o ya pagada.");
+            
+        Status = OrderStatus.Shipped;
+        AddDomainEvent(new OrderShippedEvent(Id, TableId));
     }
 
     public void MarkAsAwaitingApproval()

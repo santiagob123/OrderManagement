@@ -8,6 +8,7 @@ public class UnitOfWork : IUnitOfWork
     private readonly ApplicationDbContext _context;
     private IOrderRepository? _orders;
     private ICustomerRepository? _customers;
+    private IProductRepository? _products;
 
     public UnitOfWork(ApplicationDbContext context)
     {
@@ -16,6 +17,7 @@ public class UnitOfWork : IUnitOfWork
 
     public IOrderRepository Orders => _orders ??= new OrderRepository(_context);
     public ICustomerRepository Customers => _customers ??= new CustomerRepository(_context);
+    public IProductRepository Products => _products ??= new ProductRepository(_context);
 
     public async Task<int> CommitAsync()
     {

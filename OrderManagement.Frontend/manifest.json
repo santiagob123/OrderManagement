@@ -1,0 +1,21 @@
+{
+  "name": "OrderManagement Elite POS",
+  "short_name": "ElitePOS",
+  "description": "Enterprise-grade Restaurant Management System",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050b14",
+  "theme_color": "#FEBE10",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

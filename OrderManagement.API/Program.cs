@@ -26,6 +26,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.Identity;
+using OrderManagement.Domain.Entities;
 
 // Configurar Serilog antes de construir la app
 Log.Logger = new LoggerConfiguration()
@@ -48,7 +50,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite("Data Source=orders.db"));
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+                         ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
+                         ?? "Host=localhost;Database=orders;Username=postgres;Password=postgres";
+    options.UseNpgsql(connectionString);
+});
 
 builder.Services.AddMemoryCache();
 
@@ -104,7 +111,12 @@ builder.Services.AddScoped<INotificationFactory, NotificationFactory>();
 builder.Services.AddScoped<CreditCardPaymentService>();
 builder.Services.AddScoped<PayPalPaymentService>();
 builder.Services.AddScoped<IPaymentFactory, PaymentFactory>();
+builder.Services.AddScoped<EmailNotificationService>();
+builder.Services.AddScoped<SmsNotificationService>();
+builder.Services.AddScoped<WhatsAppNotificationService>();
+builder.Services.AddScoped<INotificationFactory, NotificationFactory>();
 builder.Services.AddScoped<IOrderQueryService, OrderQueryService>();
+builder.Services.AddScoped<IRealTimeNotifier, OrderManagement.API.Services.RealTimeNotifier>();
 
 // Health Checks (comentado por choque con MassTransit inMemory)
 // builder.Services.AddHealthChecks()
@@ -118,17 +130,28 @@ builder.Services.AddApiVersioning(options =>
     options.ReportApiVersions = true;
 }).AddMvc();
 
-// Configuración de CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll",
         policy => policy
-            .AllowAnyOrigin()
+            .SetIsOriginAllowed(_ => true)
             .AllowAnyMethod()
-            .AllowAnyHeader());
+            .AllowAnyHeader()
+            .AllowCredentials());
 });
 
-// Configuración JWT
+// Configuración Identity
+builder.Services.AddIdentity<OrderUser, IdentityRole<int>>(options =>
+{
+    options.Password.RequireDigit = false;
+    options.Password.RequiredLength = 4;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -161,6 +184,11 @@ using (var scope = app.Services.CreateScope())
     var context = services.GetRequiredService<ApplicationDbContext>();
     // context.Database.EnsureDeleted(); // Opcional para reset total
     context.Database.EnsureCreated();
+
+    // Seed Identity
+    var userManager = services.GetRequiredService<UserManager<OrderUser>>();
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
+    await DatabaseSeeder.SeedIdentityAsync(userManager, roleManager);
 }
 
 if (app.Environment.IsDevelopment())

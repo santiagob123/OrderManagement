@@ -4,14 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Management Dashboard</title>
-    <!-- Google Fonts for modern typography -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Admin Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
     
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
+
+    <!-- NEW: Theme Switcher -->
+    <div class="theme-toggle-wrapper">
+        <button id="btn-theme-toggle" class="btn-theme">
+            <span id="theme-icon">✨</span> Dark
+        </button>
+    </div>
 
     <div class="lang-switch">
         <button id="btn-en" class="lang-btn active">EN</button>
@@ -34,11 +43,8 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="role" data-i18n="login.role">Role (Permission scope)</label>
-                    <select id="role">
-                        <option value="User" data-i18n="login.role.user">Standard User (Read-Only)</option>
-                        <option value="Admin" data-i18n="login.role.admin">Administrator (Create allowed)</option>
-                    </select>
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password..." required>
                 </div>
 
                 <button type="submit" class="btn-primary" data-i18n="login.btn">Generate JWT Token</button>
@@ -60,6 +66,7 @@
                     <div class="mode-switcher">
                         <button id="btn-mode-waiter" class="mode-btn active" data-i18n="mode.waiter">Waiter View</button>
                         <button id="btn-mode-kitchen" class="mode-btn" data-i18n="mode.kitchen">Kitchen Dashboard</button>
+                        <button id="btn-mode-admin" class="mode-btn">Gerencia (Admin)</button>
                     </div>
                 </div>
 
@@ -98,7 +105,74 @@
                     </div>
                 </div>
 
-            </section>
+                <!-- NEW: Admin Dashboard Section -->
+                <div id="admin-section" class="hidden">
+                    <div class="dash-controls" style="margin-bottom: 20px;">
+                        <div class="mode-switcher" style="background: rgba(255,255,255,0.05);">
+                            <button class="admin-tab-btn active" onclick="switchAdminTab('analyt')">📊 Analítica</button>
+                            <button class="admin-tab-btn" onclick="switchAdminTab('inv')">📦 Inventario</button>
+                            <button class="admin-tab-btn" onclick="switchAdminTab('cust')">💎 Fidelidad</button>
+                        </div>
+                    </div>
+
+                    <!-- SUB-SECTION: Analytics -->
+                    <div id="admin-sub-analyt">
+                        <div class="controls-row">
+                            <h3>Dashboard Analítico</h3>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-secondary btn-small" onclick="exportToCSV()">📂 Exportar CSV</button>
+                                <button class="btn-secondary btn-small" onclick="fetchAdminStats()">🔄 Refrescar</button>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+                            <div class="glass-panel" style="flex: 2; min-width: 300px; padding: 20px;">
+                                <h4 style="margin-bottom:15px; color:var(--accent-1);">Top 5 Productos Vendidos</h4>
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                            
+                            <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; gap:15px;">
+                                <div class="stat-card">
+                                    <span class="stat-label">Ventas (Hoy)</span>
+                                    <span id="admin-today-rev" class="stat-value" style="color:#4ade80;">$0</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-label">Ticket Promedio</span>
+                                    <span id="admin-avg-ticket" class="stat-value">$0</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-label">Resumen de Órdenes</span>
+                                    <span id="admin-total-orders" class="stat-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-SECTION: Inventory -->
+                    <div id="admin-sub-inv" class="hidden">
+                        <div class="controls-row">
+                            <h3>Control de Inventario</h3>
+                            <button class="btn-secondary btn-small" onclick="fetchInventory()">🔄 Cargar Stock</button>
+                        </div>
+                        <div class="orders-list" id="inventory-list" style="max-height: 500px;">
+                            <!-- Products injected here -->
+                        </div>
+                    </div>
+
+                    <!-- SUB-SECTION: Loyalty -->
+                    <div id="admin-sub-cust" class="hidden">
+                        <div class="controls-row">
+                            <h3>Programa de Fidelización</h3>
+                        </div>
+                        <div class="payment-details">
+                            <p style="margin-bottom: 15px;">Configuración activa: <strong>1 punto por cada $10.000 COP</strong>.</p>
+                            <div class="orders-list" id="customer-loyalty-list">
+                                <!-- Users and points here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
         </main>
 
         <!-- CREATE ORDER MODAL OVERLAY -->
@@ -108,23 +182,49 @@
                 <p id="modal-table-info" class="badge-accent"></p>
                 <form id="create-form">
                     <input type="hidden" id="create-order-tableId">
-                    <div class="form-group">
-                        <label data-i18n="modal.cust">Customer ID (Int)</label>
-                        <input type="number" id="create-customerId" value="1" required>
+                    <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Buscar Cliente (Teléfono)</label>
+                        <div style="display:flex; gap:5px;">
+                            <input type="text" id="lookup-phone" placeholder="Ej: 310123...">
+                            <button type="button" class="btn-mini-pay" onclick="lookupCustomerByPhone()">🔍</button>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label data-i18n="modal.prod">Product Name</label>
-                        <input type="text" id="create-product" value="Premium Laptop" required>
+                    <div class="form-group" style="flex: 1;">
+                        <label data-i18n="modal.cust">Customer ID</label>
+                        <input type="number" id="create-customerId" value="1" readonly>
+                        <span id="lookup-name" style="font-size:11px; color:var(--accent-1); display:block; margin-top:2px;">Mesa Local (Anónimo)</span>
                     </div>
-                    <div class="form-group row-group">
-                        <div>
+                </div>
+
+                <!-- Hidden Registro Rápido -->
+                <div id="quick-reg-section" class="hidden" style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 15px; border: 1px dashed var(--accent-1);">
+                    <label style="color:var(--accent-1); font-size:12px; font-weight:bold;">✨ Cliente Nuevo Detectado</label>
+                    <div style="display:flex; gap:5px; margin-top:5px;">
+                        <input type="text" id="reg-firstName" placeholder="Nombre" style="flex:1;">
+                        <input type="text" id="reg-lastName" placeholder="Apellido" style="flex:1;">
+                        <button type="button" class="btn-mini-pay" onclick="registerQuickCustomer()">Registrar</button>
+                    </div>
+                </div>
+                    <div class="form-group">
+                        <label data-i18n="modal.prod">Menu Item</label>
+                        <select id="create-product">
+                            <option value="">Loading products...</option>
+                        </select>
+                    </div>
+                    <div class="form-group row-group cart-controls">
+                        <div style="flex: 1;">
                             <label data-i18n="modal.qty">Quantity</label>
-                            <input type="number" id="create-quantity" value="1" required>
+                            <input type="number" id="create-quantity" value="1" min="1">
                         </div>
-                        <div>
-                            <label data-i18n="modal.price">Unit Price ($)</label>
-                            <input type="number" id="create-price" step="0.01" value="1200.50" required>
-                        </div>
+                        <button type="button" id="btn-add-cart" class="btn-add-cart">
+                            ➕ Add
+                        </button>
+                    </div>
+                    
+                    <!-- NEW: Cart preview -->
+                    <div id="order-cart-preview" class="order-cart-preview">
+                        <!-- Items will be injected here -->
                     </div>
                     
                     <div id="create-error" class="error-msg"></div>
@@ -139,7 +239,85 @@
 
     </div>
 
+    <!-- PAYMENT MODAL OVERLAY -->
+    <div id="payment-modal" class="modal-overlay hidden">
+        <div class="glass-panel modal-content">
+            <h3 data-i18n="payment.title">Finalize Payment</h3>
+            <p>Orden ID: <span id="payment-order-id" class="badge-accent"></span></p>
+            <p>Mesa: <span id="payment-table-id" class="badge"></span></p>
+                    <div class="stat-value" id="payment-amount" style="font-size: 24px; color: #4ade80;">$0</div>
+                </div>
+
+                <div class="form-group loyalty-highlight" id="loyalty-pay-section" style="background: rgba(254, 190, 16, 0.1); padding: 10px; border-radius: 8px; border: 1px solid rgba(254, 190, 16, 0.3);">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label style="margin:0; color:#FEBE10; font-weight:bold;">Saldo de Puntos: <span id="payment-cust-points">0</span></label>
+                        <span style="font-size:10px; color:rgba(255,255,255,0.6)">$50 = 1 pt</span>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:8px;">
+                        <input type="number" id="redeem-points-input" placeholder="Puntos a usar" style="width:120px;">
+                        <button type="button" class="btn-mini-pay" onclick="applyPointsDiscount()">Usar Puntos (1pt = $1)</button>
+                    </div>
+                    <div id="points-discount-msg" style="font-size:12px; margin-top:5px; color:#4ade80;" class="hidden"></div>
+                </div>         <form id="payment-form">
+                <input type="hidden" id="payment-order-id-input">
+                <div class="form-group">
+                    <label data-i18n="payment.method">Payment Method</label>
+                    <select id="payment-method" required>
+                        <option value="Cash" data-i18n="payment.method.cash">Cash / Physical</option>
+                        <option value="CreditCard" data-i18n="payment.method.card">Credit Card</option>
+                        <option value="Transfer" data-i18n="payment.method.transfer">Transfer</option>
+                    </select>
+                </div>
+                
+                <div id="payment-error" class="error-msg"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancel-payment" class="btn-secondary" data-i18n="modal.cancel">Cancel</button>
+                    <button type="submit" class="btn-primary" data-i18n="payment.submit">Pay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW: Order Details Modal -->
+    <div id="details-modal" class="modal-overlay hidden">
+        <div class="glass-panel modal-content" style="max-width: 500px;">
+            <div class="controls-row">
+                <h3 id="details-order-id">Detalle de Pedido</h3>
+                <span id="details-order-status" class="status-badge"></span>
+            </div>
+            
+            <div id="details-order-info" class="payment-details" style="margin-bottom: 15px; font-size: 13px;">
+                <!-- Info injected here -->
+            </div>
+
+            <table class="receipt-table" style="margin-bottom: 20px;">
+                <thead>
+                    <tr>
+                        <th style="width: 15%">Cant</th>
+                        <th style="width: 55%">Producto</th>
+                        <th style="width: 30%; text-align: right;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody id="details-items-body">
+                    <!-- Items injected here -->
+                </tbody>
+            </table>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="document.getElementById('details-modal').classList.add('hidden')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast-container"></div>
+    <!-- SOUNDS -->
+    <audio id="audio-order-new" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Hidden Printer Frame -->
+    <div id="receipt-printer-frame" style="display: none;"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="app.js"></script>

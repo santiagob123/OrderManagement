@@ -10,7 +10,6 @@ public record CreateOrderCommand(
 ) : IRequest<Order>;
 
 public record OrderItemCommand(
-    string ProductName,
-    int Quantity,
-    decimal UnitPrice
+    int ProductId,
+    int Quantity
 );

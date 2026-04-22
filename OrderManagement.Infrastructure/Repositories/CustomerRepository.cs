@@ -15,4 +15,10 @@ public class CustomerRepository : EfRepository<Customer>, ICustomerRepository
         return await _context.Customers
             .FirstOrDefaultAsync(c => c.Email == email);
     }
+
+    public async Task<Customer?> GetByPhoneAsync(string phone)
+    {
+        return await _context.Customers
+            .FirstOrDefaultAsync(c => c.Phone == phone);
+    }
 }

@@ -28,7 +28,8 @@ public class TablesV1Controller : ControllerBase
                 t.Id,
                 t.Number,
                 t.Name,
-                Status = _context.Orders.Any(o => o.TableId == t.Id && o.Status != OrderManagement.Domain.Entities.OrderStatus.Cancelled && o.Status != OrderManagement.Domain.Entities.OrderStatus.Paid) ? 1 : 0
+                Status = _context.Orders.Any(o => o.TableId == t.Id && o.Status == OrderManagement.Domain.Entities.OrderStatus.Shipped) ? 2 :
+                         _context.Orders.Any(o => o.TableId == t.Id && o.Status != OrderManagement.Domain.Entities.OrderStatus.Cancelled && o.Status != OrderManagement.Domain.Entities.OrderStatus.Paid) ? 1 : 0
             })
             .ToListAsync();
 
